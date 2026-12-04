@@ -140,8 +140,8 @@ BRIEFS = [
          "Barrow seeks a third term vs Darboe - AFP"),
     (18, "Abu Dhabi F1: Norris tops FP2 (1:25.178) ahead of "
          "Verstappen; Red Bull-McLaren tied for third - Autosport"),
-    (19, "Gaza: 1.4M in tents face fourth winter; Thu Guterres "
-         "demanded aid barriers fall - UN - AP"),
+    (19, "Gaza: hospitals stop making oxygen Fri after fuel "
+         "halted 2 Dec; camps 'disaster zones' - UN - AP"),
     (20, "Nyala (Thu 02:00): drone hits CARE/UN guesthouse, staff "
          "unhurt; Guterres condemns Friday - UN"),
     (21, "Europe (Thu study): summer extremes cost EU EUR112bn in "
@@ -160,10 +160,10 @@ BRIEFS = [
          "discounts still to be set - ACCC"),
     (28, "Kyiv: Germany orders urgent IRIS-T missiles; Zelenskiy "
          "flags stalled US interceptor package - wires"),
-    (29, "Hormuz: UKMTO verified a Wed projectile hit on LNG "
-         "tanker Glasgow; mine claims remain Iran-only - UKMTO"),
-    (30, "Caracas Sat: Gonzalez-Machado due at Coromoto pilgrimage "
-         "in Guanare - El Pais"),
+    (29, "Fujairah 11:00 UTC: tanker engine fire, crew hurt, "
+         "cause unconfirmed - UKMTO; Wed Glasgow hit verified"),
+    (30, "Canada: +23,900 jobs in Nov, jobless 6.4% - first gain "
+         "since July, beats forecasts - Reuters"),
     (31, "Rome: La Scala workers join strike; Milan metro stops "
          "08:45-15:00 and from 18:00 - ANSA"),
     (32, "Australia: heat dome pushes 45-46C inland at Birdsville, "
