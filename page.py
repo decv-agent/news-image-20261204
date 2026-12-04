@@ -39,13 +39,13 @@ def stat_rail(d, y):
         R.text(d, (x + cell / 2, y + 2), big, "serif", 27, fill=R.RED,
                anchor="mt")
         lines = R.wrap(d, small, "sans", 8, cell - 6)
-        ly = y + 38
-        for ln in lines[:3]:
+        ly = y + 36
+        for ln in lines[:2]:
             R.text(d, (x + cell / 2, ly), ln, "sans", 8, fill=R.GREY,
                    anchor="mt")
             ly += 9.5
         x += cell
-    y += 66
+    y += 58
     d.line([M, y, W - M, y], fill=R.LINE, width=1)
     return y + 6
 
@@ -66,9 +66,9 @@ def timeline(d, y):
             ly += 9.5
         if i:
             d.line([x - 3, y + 2, x - 3, y + 40], fill=R.LINE, width=1)
-    y += 44
+    y += 40
     d.line([M, y, W - M, y], fill=R.LINE, width=1)
-    return y + 8
+    return y + 6
 
 
 def story_card(d, box, s, hero=False):
@@ -77,7 +77,7 @@ def story_card(d, box, s, hero=False):
     w, h = x1 - x0, y1 - y0
     pad = 8 if hero else 6
     ix0, iy0, ix1 = x0 + pad, y0 + pad, x1 - pad
-    art_h = int(h * (0.30 if hero else 0.24))
+    art_h = int(h * (0.38 if hero else 0.34))
     art = (ix0, iy0, ix1, iy0 + art_h)
     scenes.SCENES[s["scene"]](d, art)
     d.rectangle(art, outline=(0, 0, 0), width=1)
@@ -197,11 +197,11 @@ def briefs(d, box):
         x = x0 + pad + ci * (colw + 8)
         y = y0 + 22
         for n, txt in S.BRIEFS[ci * per:(ci + 1) * per]:
-            R.text(d, (x, y), f"{n}.", "sans", 8, fill=R.RED_DK)
-            lines = R.wrap(d, txt, "sans", 8, colw - 22)
-            y = R.text_lines(d, x + 20, y, lines, "sans", 8,
-                             fill=R.INK, leading=10, max_lines=2)
-            y += 2
+            R.text(d, (x, y), f"{n}.", "sans", 7.5, fill=R.RED_DK)
+            lines = R.wrap(d, txt, "sans", 7.5, colw - 22)
+            y = R.text_lines(d, x + 20, y, lines, "sans", 7.5,
+                             fill=R.INK, leading=9, max_lines=2)
+            y += 1.5
 
 
 def date_check(d, box):
@@ -227,12 +227,12 @@ def main():
     y = masthead(d, 0)
     y = stat_rail(d, y)
     y = timeline(d, y)
-    y = heroes(d, y, 242)
-    y = mediums(d, y, 222)
+    y = heroes(d, y, 252)
+    y = mediums(d, y, 240)
     band_h = 1004 - y
     map_w = 330
-    world_map(d, (M, y, M + map_w, y + 148))
-    date_check(d, (M, y + 154, M + map_w, 1004))
+    world_map(d, (M, y, M + map_w, y + 132))
+    date_check(d, (M, y + 138, M + map_w, 1004))
     briefs(d, (M + map_w + 8, y, W - M, 1004))
     R.text(d, (W / 2, 1012),
            "Compiled from wire reports dated Friday 4 December 2026, "
