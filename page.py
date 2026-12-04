@@ -1,225 +1,246 @@
-# page.py — layout for the Thursday 3 December 2026 broadsheet.
-# Masthead, stat rail, UTC timeline, 3 hero + 10 medium drawn-scene
-# cards, world map with pins, numbered briefs, DATE CHECK box.
-# Rendered at 2x and downscaled for clean type, then quantized.
-from PIL import Image, ImageDraw
+# page.py — composes the Friday 4 December 2026 broadsheet.
+# 1024x1024: masthead, stat rail, UTC timeline, three heroes,
+# ten medium stories, a world map with 13 pins, 23 briefs and a
+# DATE CHECK box. Story data lives in stories.py.
 import render as R
-from scenes import SCENES
+import scenes
 import stories as S
+from PIL import Image, ImageDraw
 
-SS = 2  # supersample factor
-
-
-def card(d, x, y, w, h, st, big=False):
-    s = SS
-    d.rectangle([x, y, x + w, y + h], fill=R.CARD, outline=R.LINE, width=2 * s)
-    art_h = int(h * (0.30 if big else 0.24))
-    SCENES[st["scene"]](d, [x + 3 * s, y + 3 * s, x + w - 3 * s, y + art_h])
-    R.num_badge(d, x + 8 * s, y + 8 * s, st["n"], r=(13 if big else 11) * s)
-    # banner (scaled inline; render.banner is 1x)
-    bf = R.font("sans", 11 * s)
-    bw = d.textlength(st["banner"], font=bf) + 12 * s
-    d.rectangle([x + w - 3 * s - bw, y + art_h - 17 * s, x + w - 3 * s,
-                 y + art_h], fill=R.RED)
-    d.text((x + w - 3 * s - bw + 6 * s, y + art_h - 14 * s), st["banner"],
-           font=bf, fill=(255, 255, 255))
-    ty = y + art_h + (10 if big else 7) * s
-    region_col = R.REGION_COLORS.get(st["region"], R.GREY)
-    R.text(d, (x + 10 * s, ty), "%s · %s" % (st["region"],
-           st["field"].upper()), "sans", (12 if big else 10) * s,
-           fill=region_col)
-    ty += (18 if big else 15) * s
-    hs = (24 if big else 16) * s
-    lines = R.wrap(d, st["headline"], "serif", hs, w - 20 * s)
-    ty = R.text_lines(d, x + 10 * s, ty, lines, "serif", hs,
-                      leading=hs + 4 * s, max_lines=2)
-    ty += 3 * s
-    ds = (12.5 if big else 10) * s
-    dlines = R.wrap(d, st["dek"], "sans", ds, w - 20 * s)
-    ty = R.text_lines(d, x + 10 * s, ty, dlines, "sans", ds,
-                      fill=(52, 50, 48), leading=ds + 3.5 * s, max_lines=3)
-    if big and st.get("why"):
-        ty += 1 * s
-        wlines = R.wrap(d, st["why"], "sans", 11 * s, w - 20 * s)
-        ty = R.text_lines(d, x + 10 * s, ty, wlines, "sans", 11 * s,
-                          fill=R.GREY, leading=14 * s, max_lines=1)
-    fy = y + h - 21 * s
-    R.text(d, (x + 10 * s, fy + 2 * s), st["src"], "sans",
-           (10 if big else 8.5) * s, fill=R.GREY)
-    label = st["cert"]
-    cw = d.textlength(label, font=R.font("sans", 10 * s)) + 12 * s
-    R.chip(d, x + w - cw - 8 * s, fy, label,
-           R.CERT_COLORS.get(label, R.GREY), size=10 * s, h=16 * s,
-           pad_x=5 * s)
+W = H = 1024
+M = 16
+CW = W - 2 * M
 
 
-# coarse continent outlines (lon, lat), equirectangular
+def card(d, box, fill=R.CARD, outline=R.LINE):
+    d.rounded_rectangle(box, radius=6, fill=fill, outline=outline,
+                        width=1)
+
+
+def masthead(d, y):
+    d.rectangle([0, 0, W, 86], fill=R.NAVY)
+    R.text(d, (W / 2, 24), "THE WORLD IN ONE DAY", "serif", 44,
+           fill=R.CREAM_TXT, anchor="mt")
+    R.text(d, (W / 2, 70), S.KICKER, "serif_it", 13.5, fill=(215, 222, 240),
+           anchor="mm")
+    y = 92
+    R.text(d, (M, y), "Friday 4 December 2026", "sans", 15, fill=R.INK)
+    R.text(d, (W - M, y), "36 stories  ·  13 drawn  ·  cutoff 16:00 UTC",
+           "sans", 13, fill=R.GREY, anchor="ra")
+    y += 22
+    d.line([M, y, W - M, y], fill=R.RED, width=2)
+    return y + 4
+
+
+def stat_rail(d, y):
+    x = M
+    cell = CW / len(S.STATS)
+    for big, small in S.STATS:
+        R.text(d, (x + cell / 2, y + 2), big, "serif", 27, fill=R.RED,
+               anchor="mt")
+        lines = R.wrap(d, small, "sans", 8, cell - 6)
+        ly = y + 38
+        for ln in lines[:3]:
+            R.text(d, (x + cell / 2, ly), ln, "sans", 8, fill=R.GREY,
+                   anchor="mt")
+            ly += 9.5
+        x += cell
+    y += 66
+    d.line([M, y, W - M, y], fill=R.LINE, width=1)
+    return y + 6
+
+
+def timeline(d, y):
+    R.text(d, (M, y), "FRIDAY, HOUR BY HOUR (UTC)", "sans", 10.5,
+           fill=R.RED_DK)
+    y += 16
+    n = len(S.TIMELINE)
+    cell = CW / n
+    for i, (t, label) in enumerate(S.TIMELINE):
+        x = M + i * cell
+        R.text(d, (x + 2, y), t, "sans", 11.5, fill=R.NAVY2)
+        lines = R.wrap(d, label, "sans", 8, cell - 6)
+        ly = y + 14
+        for ln in lines[:3]:
+            R.text(d, (x + 2, ly), ln, "sans", 8, fill=R.GREY)
+            ly += 9.5
+        if i:
+            d.line([x - 3, y + 2, x - 3, y + 40], fill=R.LINE, width=1)
+    y += 44
+    d.line([M, y, W - M, y], fill=R.LINE, width=1)
+    return y + 8
+
+
+def story_card(d, box, s, hero=False):
+    card(d, box)
+    x0, y0, x1, y1 = box
+    w, h = x1 - x0, y1 - y0
+    pad = 8 if hero else 6
+    ix0, iy0, ix1 = x0 + pad, y0 + pad, x1 - pad
+    art_h = int(h * (0.30 if hero else 0.24))
+    art = (ix0, iy0, ix1, iy0 + art_h)
+    scenes.SCENES[s["scene"]](d, art)
+    d.rectangle(art, outline=(0, 0, 0), width=1)
+    R.num_badge(d, ix0 + 4, iy0 + 4, s["n"], r=11 if hero else 9)
+    if s.get("banner"):
+        bh = 16 if hero else 12
+        d.rectangle([ix0, iy0 + art_h - bh, ix1, iy0 + art_h],
+                    fill=R.NAVY)
+        R.text(d, ((ix0 + ix1) / 2, iy0 + art_h - bh / 2), s["banner"],
+               "sans", 10 if hero else 7.5, fill=R.CREAM_TXT, anchor="mm")
+    y = iy0 + art_h + 5
+    col = R.REGION_COLORS[s["region"]]
+    loc = s.get("place", s["region"])
+    R.text(d, (ix0, y), loc, "sans", 9 if hero else 7.5, fill=col)
+    tw = d.textlength(loc, font=R.font("sans", 9 if hero else 7.5))
+    if s.get("cert"):
+        R.chip(d, ix0 + tw + 8, y - 1, s["cert"],
+               R.CERT_COLORS[s["cert"]], size=8.5 if hero else 7,
+               h=15 if hero else 12)
+    y += 15 if hero else 12
+    hs = 21 if hero else 14.5
+    lines = R.wrap(d, s["headline"], "serif", hs, ix1 - ix0)
+    y = R.text_lines(d, ix0, y, lines, "serif", hs, fill=R.INK,
+                     leading=hs + 3, max_lines=2)
+    ds = 11 if hero else 8
+    lines = R.wrap(d, s["dek"], "sans", ds, ix1 - ix0)
+    y = R.text_lines(d, ix0, y + 2, lines, "sans", ds, fill=R.GREY,
+                     leading=ds + 3, max_lines=3 if hero else 2)
+    if hero and s.get("why"):
+        y += 4
+        lines = R.wrap(d, s["why"], "sans", 10, ix1 - ix0)
+        y = R.text_lines(d, ix0, y, lines, "sans", 10, fill=R.INK,
+                         leading=13, max_lines=2)
+    if s.get("src"):
+        R.text(d, (ix0, y + 3), s["src"], "sans",
+               7.5 if hero else 6.5, fill=R.GREY)
+
+
+def heroes(d, y, h):
+    gap = 8
+    w = (CW - 2 * gap) / 3
+    for i, s in enumerate(S.HEROES):
+        x = M + i * (w + gap)
+        story_card(d, (x, y, x + w, y + h), s, hero=True)
+    return y + h + 8
+
+
+def mediums(d, y, h):
+    gap = 7
+    w = (CW - 4 * gap) / 5
+    rh = (h - gap) / 2
+    for i, s in enumerate(S.MEDIUMS):
+        r, c = divmod(i, 5)
+        x = M + c * (w + gap)
+        yy = y + r * (rh + gap)
+        story_card(d, (x, yy, x + w, yy + rh), s, hero=False)
+    return y + h + 8
+
+
+# coarse continent silhouettes in lon/lat, drawn as polygons
 CONTINENTS = [
-    [(-168, 66), (-140, 70), (-125, 72), (-110, 68), (-95, 69), (-85, 66),
-     (-80, 62), (-78, 58), (-65, 50), (-55, 47), (-65, 44), (-70, 42),
-     (-74, 39), (-76, 35), (-81, 31), (-81, 26), (-84, 30), (-89, 29),
-     (-94, 29), (-97, 26), (-97, 22), (-94, 18), (-90, 21), (-87, 21),
-     (-88, 16), (-83, 9), (-79, 9), (-83, 15), (-92, 15), (-97, 16),
-     (-102, 18), (-105, 20), (-110, 24), (-114, 29), (-117, 33),
-     (-122, 37), (-124, 42), (-124, 47), (-130, 54), (-140, 60),
-     (-152, 60), (-162, 61)],
-    [(-79, 9), (-72, 12), (-64, 10), (-55, 6), (-50, 0), (-44, -3),
-     (-35, -8), (-39, -13), (-40, -21), (-48, -26), (-52, -33), (-58, -39),
-     (-65, -41), (-65, -45), (-67, -50), (-69, -54), (-71, -54), (-74, -50),
-     (-73, -44), (-73, -37), (-71, -30), (-70, -20), (-75, -15), (-79, -8),
-     (-81, -4), (-80, 1), (-77, 4)],
-    [(-17, 15), (-10, 31), (0, 36), (10, 37), (20, 32), (30, 31), (32, 31),
-     (35, 28), (39, 21), (43, 12), (48, 11), (51, 12), (48, 5), (42, -2),
-     (40, -10), (36, -18), (33, -26), (28, -33), (20, -35), (17, -32),
-     (14, -22), (12, -15), (9, -1), (9, 4), (-8, 5), (-13, 8)],
-    [(-9, 43), (-2, 49), (0, 51), (5, 53), (8, 55), (8, 57), (12, 56),
-     (18, 56), (21, 55), (24, 58), (28, 60), (30, 62), (28, 66), (32, 70),
-     (45, 68), (60, 69), (75, 72), (90, 75), (105, 77), (120, 73),
-     (140, 72), (160, 70), (178, 66), (170, 60), (158, 52), (142, 50),
-     (140, 42), (135, 35), (129, 33), (122, 31), (120, 25), (110, 20),
-     (108, 12), (103, 2), (100, 6), (98, 10), (92, 16), (88, 22), (80, 13),
-     (77, 8), (72, 20), (66, 25), (57, 26), (50, 29), (48, 30), (44, 29),
-     (42, 20), (39, 21), (35, 28), (34, 31), (36, 36), (30, 36), (27, 37),
-     (23, 36), (19, 40), (12, 44), (8, 44), (3, 43), (-2, 37), (-9, 37),
-     (-9, 43)],
-    [(113, -22), (114, -28), (115, -34), (118, -35), (124, -33), (130, -32),
-     (136, -35), (140, -38), (145, -38), (150, -37), (153, -30), (153, -25),
-     (150, -22), (146, -19), (142, -11), (142, -17), (136, -15), (132, -11),
-     (126, -14), (122, -17), (117, -20)],
-    [(-45, 60), (-40, 63), (-32, 68), (-22, 70), (-20, 76), (-25, 80),
-     (-40, 80), (-55, 76), (-58, 70), (-53, 64)],
+    [(-168, 66), (-140, 70), (-110, 68), (-85, 69), (-75, 62),
+     (-65, 50), (-70, 42), (-75, 35), (-80, 26), (-90, 20),
+     (-105, 20), (-115, 30), (-125, 40), (-130, 55), (-155, 60)],
+    [(-78, 8), (-70, 11), (-60, 8), (-50, 0), (-35, -8), (-40, -20),
+     (-50, -30), (-58, -39), (-70, -52), (-74, -50), (-72, -38),
+     (-70, -20), (-75, -10), (-80, 0)],
+    [(-10, 36), (0, 46), (-5, 50), (5, 53), (10, 57), (18, 56),
+     (24, 58), (30, 60), (28, 71), (45, 68), (60, 69), (80, 73),
+     (110, 74), (140, 72), (170, 66), (178, 65), (160, 55),
+     (142, 50), (135, 35), (122, 30), (110, 20), (100, 8),
+     (97, 16), (88, 22), (80, 13), (72, 20), (61, 25), (50, 26),
+     (44, 29), (36, 36), (28, 41), (15, 38), (0, 36)],
+    [(-17, 15), (-10, 31), (10, 34), (32, 31), (43, 12), (51, 12),
+     (40, -5), (40, -18), (32, -28), (18, -34), (12, -18), (9, -1),
+     (-8, 4), (-13, 8)],
+    [(113, -22), (114, -34), (124, -33), (137, -35), (147, -38),
+     (150, -37), (153, -27), (146, -19), (142, -11), (136, -12),
+     (132, -11), (126, -14), (122, -17)],
 ]
 
 
-def world_map(d, x, y, w, h, pins):
-    d.rectangle([x, y, x + w, y + h], fill=(24, 44, 74))
-    mx0, my0 = x + 8, y + 8
-    mw, mh = w - 16, h - 16
+def world_map(d, box):
+    card(d, box)
+    x0, y0, x1, y1 = box
+    pad = 8
+    mx0, my0, mx1, my1 = x0 + pad, y0 + 22, x1 - pad, y1 - pad
+    R.text(d, (mx0, y0 + 5), "WHERE IT HAPPENED — 13 PINS, STORIES 1-13",
+           "sans", 10, fill=R.RED_DK)
+    d.rectangle([mx0, my0, mx1, my1], fill=(226, 233, 240))
 
-    def proj(lon, lat):
-        return (mx0 + (lon + 180) / 360 * mw,
-                my0 + (84 - lat) / 144 * mh)
+    def px(lon, lat):
+        return (mx0 + (lon + 180) / 360 * (mx1 - mx0),
+                my0 + (80 - lat) / 140 * (my1 - my0))
+
     for poly in CONTINENTS:
-        d.polygon([proj(lon, lat) for lon, lat in poly], fill=(196, 178, 140))
-    for n, lon, lat in pins:
-        px, py = proj(lon, lat)
-        d.ellipse([px - 8, py - 8, px + 8, py + 8], fill=R.RED,
-                  outline=(255, 255, 255), width=1)
-        R.text(d, (px, py), str(n), "sans", 9, fill=(255, 255, 255),
-               anchor="mm")
+        d.polygon([px(lon, lat) for lon, lat in poly],
+                  fill=(190, 205, 175), outline=(140, 155, 125))
+    for n, lon, lat in S.PINS:
+        cx, cy = px(lon, lat)
+        r = 8
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=R.RED,
+                   outline=(255, 255, 255), width=1)
+        R.text(d, (cx, cy), str(n), "sans", 9.5,
+               fill=(255, 255, 255), anchor="mm")
 
 
-def build():
-    im = Image.new("RGB", (R.W * SS, R.H * SS), R.PAPER)
+def briefs(d, box):
+    card(d, box)
+    x0, y0, x1, y1 = box
+    pad = 8
+    R.text(d, (x0 + pad, y0 + 5), "ALSO ON FRIDAY 4 DECEMBER", "sans",
+           10.5, fill=R.RED_DK)
+    colw = (x1 - x0 - 2 * pad - 8) / 2
+    per = (len(S.BRIEFS) + 1) // 2
+    for ci in range(2):
+        x = x0 + pad + ci * (colw + 8)
+        y = y0 + 22
+        for n, txt in S.BRIEFS[ci * per:(ci + 1) * per]:
+            R.text(d, (x, y), f"{n}.", "sans", 8, fill=R.RED_DK)
+            lines = R.wrap(d, txt, "sans", 8, colw - 22)
+            y = R.text_lines(d, x + 20, y, lines, "sans", 8,
+                             fill=R.INK, leading=10, max_lines=2)
+            y += 2
+
+
+def date_check(d, box):
+    card(d, box, fill=(253, 240, 240), outline=(220, 170, 170))
+    x0, y0, x1, y1 = box
+    pad = 8
+    R.text(d, (x0 + pad, y0 + 5), "DATE CHECK — THESE ARE NOT 4 DECEMBER",
+           "sans", 10.5, fill=R.RED_DK)
+    y = y0 + 22
+    items = [t.strip() for t in S.DATE_CHECK.split(" X ") if t.strip()]
+    items = [t[2:] if t.startswith("X ") else t for t in items]
+    for txt in items:
+        R.text(d, (x0 + pad, y), "x", "sans", 8, fill=R.RED_DK)
+        lines = R.wrap(d, txt, "sans", 7.5, x1 - x0 - 2 * pad - 12)
+        y = R.text_lines(d, x0 + pad + 11, y, lines, "sans", 7.5,
+                         fill=R.INK, leading=9.5, max_lines=1)
+        y += 1
+
+
+def main():
+    im = Image.new("RGB", (W, H), R.PAPER)
     d = ImageDraw.Draw(im)
-    d.scale = SS
-
-    def X(v):
-        return v * SS
-
-    # ---- masthead ----
-    d.rectangle([0, 0, X(1024), X(112)], fill=R.NAVY)
-    R.text(d, (X(14), X(8)), "THE WORLD IN ONE DAY", "sans", 13 * SS,
-           fill=R.GOLD)
-    R.text(d, (X(1010), X(8)), "13 STORIES DRAWN · SOURCES ON EVERY STORY",
-           "sans", 11 * SS, fill=R.CREAM_TXT, anchor="ra")
-    R.text(d, (X(1010), X(24)), "ALL TIMES UTC", "sans", 11 * SS,
-           fill=R.CREAM_TXT, anchor="ra")
-    R.text(d, (X(14), X(22)), "Friday 4 December 2026", "serif", 56 * SS,
-           fill=R.CREAM_TXT)
-    R.text(d, (X(14), X(86)), S.KICKER, "serif_it", 15 * SS,
-           fill=(226, 220, 200))
-
-    # ---- stat rail ----
-    d.rectangle([0, X(112), X(1024), X(154)], fill=R.NAVY2)
-    d.rectangle([0, X(112), X(1024), X(115)], fill=R.RED)
-    R.text(d, (X(14), X(120)), "FRIDAY", "sans", 12 * SS, fill=R.GOLD)
-    R.text(d, (X(14), X(134)), "IN NUMBERS", "sans", 12 * SS, fill=R.GOLD)
-    sx = 118
-    for big, small in S.STATS:
-        R.text(d, (X(sx), X(117)), big, "serif", 21 * SS, fill=R.CREAM_TXT)
-        for i, ln in enumerate(small.split("\n")):
-            R.text(d, (X(sx), X(141 + i * 8)), ln, "sans", 8.5 * SS,
-                   fill=(200, 206, 224))
-        sx += 152
-        if sx < 1020:
-            d.line([X(sx - 12), X(120), X(sx - 12), X(148)],
-                   fill=(70, 92, 140), width=SS)
-
-    # ---- timeline ----
-    d.rectangle([0, X(154), X(1024), X(176)], fill=(240, 234, 218))
-    tx = 14
-    for label, txt in S.TIMELINE:
-        R.text(d, (X(tx), X(158)), label, "sans", 10 * SS, fill=R.RED_DK)
-        lw = d.textlength(label + " ", font=R.font("sans", 10 * SS))
-        R.text(d, (X(tx) + lw, X(158)), txt, "sans", 10 * SS, fill=R.INK)
-        tx += (lw + d.textlength(txt, font=R.font("sans", 10 * SS))) / SS + 16
-
-    # ---- heroes ----
-    hy, hh = 180, 240
-    hw = (1024 - 28 - 16) // 3
-    for i, st in enumerate(S.HEROES):
-        card(d, X(14 + i * (hw + 8)), X(hy), X(hw), X(hh), st, big=True)
-
-    # ---- mediums: two rows of five ----
-    my, mh = 426, 158
-    mw = (1024 - 28 - 32) // 5
-    for i, st in enumerate(S.MEDIUMS):
-        row, col = divmod(i, 5)
-        card(d, X(14 + col * (mw + 8)), X(my + row * (mh + 6)), X(mw),
-             X(mh), st, big=False)
-
-    # ---- map + briefs ----
-    by = 752
-    R.text(d, (X(14), X(by)), "THE DAY ON THE MAP", "sans", 12 * SS,
-           fill=R.NAVY)
-    R.text(d, (X(14), X(by + 14)), "13 PINS · STORIES 1-13", "sans",
-           9.5 * SS, fill=R.GREY)
-    world_map(d, X(14), X(by + 28), X(280), X(140), S.PINS)
-    _mn = R.wrap(d, S.MAP_NOTE, "sans", 9.5 * SS, X(296))
-    R.text_lines(d, X(14), X(by + 172), _mn, "sans", 9.5 * SS, fill=R.GREY,
-                 leading=11.5 * SS, max_lines=2)
-
-    R.text(d, (X(308), X(by)), "ALSO ON FRIDAY 4 DECEMBER", "sans", 12 * SS,
-           fill=R.NAVY)
-    R.text(d, (X(1010), X(by)), "%d MORE STORIES" % len(S.BRIEFS), "sans",
-           9.5 * SS, fill=R.GREY, anchor="ra")
-    cols = [S.BRIEFS[:8], S.BRIEFS[8:16], S.BRIEFS[16:]]
-    for ci, col in enumerate(cols):
-        cx = 308 + ci * 238
-        cy = by + 20
-        for n, txt in col:
-            R.text(d, (X(cx), X(cy)), str(n), "sans", 9.5 * SS, fill=R.RED)
-            lines = R.wrap(d, txt, "sans", 8.5 * SS, X(208))
-            cy2 = R.text_lines(d, X(cx + 20), X(cy), lines, "sans", 8.5 * SS,
-                               leading=9.5 * SS, max_lines=2)
-            cy = cy2 / SS + 1
-
-    # ---- date check ----
-    dy = 938
-    d.rectangle([X(14), X(dy), X(1010), X(dy + 44)], outline=R.RED, width=2 * SS)
-    R.text(d, (X(22), X(dy + 5)), "DATE CHECK — THESE ARE NOT 4 DECEMBER",
-           "sans", 11 * SS, fill=R.RED_DK)
-    lines = R.wrap(d, S.DATE_CHECK, "sans", 9.5 * SS, X(972))
-    R.text_lines(d, X(22), X(dy + 19), lines, "sans", 9.5 * SS,
-                 fill=(52, 50, 48), leading=11.5 * SS, max_lines=2)
-
-    # ---- footer ----
-    R.text(d, (X(14), X(988)),
-           "Every story above happened or was first reported on Friday "
-           "4 December 2026 (any time zone). Scenes are drawn, not "
-           "photographs.", "sans", 9 * SS, fill=R.GREY)
-    R.text(d, (X(14), X(1000)),
-           "OFFICIAL: authority's word · CONFIRMED: 2+ outlets · REPORTED: "
-           "one outlet · CLAIM: one side, unverified · FORECAST: scheduled",
-           "sans", 9 * SS, fill=R.GREY)
-
-    im = im.resize((R.W, R.H), Image.LANCZOS)
-    return im
+    y = masthead(d, 0)
+    y = stat_rail(d, y)
+    y = timeline(d, y)
+    y = heroes(d, y, 242)
+    y = mediums(d, y, 222)
+    band_h = 1004 - y
+    map_w = 330
+    world_map(d, (M, y, M + map_w, y + 148))
+    date_check(d, (M, y + 154, M + map_w, 1004))
+    briefs(d, (M + map_w + 8, y, W - M, 1004))
+    R.text(d, (W / 2, 1012),
+           "Compiled from wire reports dated Friday 4 December 2026, "
+           "cutoff 16:00 UTC. Figures as reported at cutoff.",
+           "sans", 9, fill=R.GREY, anchor="mt")
+    R.save_png(im, "entry.png")
+    print("wrote entry.png")
 
 
 if __name__ == "__main__":
-    import os
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.png")
-    R.save_png(build(), out)
-    print("wrote", out, os.path.getsize(out))
+    main()

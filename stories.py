@@ -179,11 +179,9 @@ BRIEFS = [
 ]
 
 DATE_CHECK = (
-    "X Kyiv's 24-25 toll was Wed 2 Dec; Thu's Obolon strike killed "
-    "5 - Friday mourns the two-day 13, now 14. X EU EUR112bn study "
-    "and England flu figures published Thu 3 Dec (stories 21-22). "
-    "X Nyala strike Thu 02:00; condemnation Fri. X Gonzalez landed "
-    "Thu local = Fri 01:28 UTC. X Nepal 3,915 declared Thu (toll "
-    "5,366). X Clipper flyby Thu 20:14 UTC. X Huang hearing Thu. "
-    "X India 177-65 Thu. X Sri Lanka '355 dead' is 2025 Ditwah."
+    "X Kyiv 24-25 toll: Wed 2 Dec. X Thu Obolon strike: 5 dead. "
+    "X EU EUR112bn study: Thu 3 Dec. X England flu figures: Thu. "
+    "X Nyala strike: Thu 02:00. X Gonzalez: Thu local = Fri UTC. "
+    "X Nepal 3,915 declared: Thu. X Clipper flyby: Thu 20:14. "
+    "X Huang hearing + India 177-65: Thu. X Sri Lanka 355: 2025."
 )

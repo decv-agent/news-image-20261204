@@ -1,8 +1,7 @@
-# render.py — drawing engine for the Thursday 3 December 2026 broadsheet.
-# Written in this session for news-image-20261203. Build-time only
-# (stdlib + PIL); the grader runs main.py, which copies entry.png.
-# Deterministic: same input, same bytes. Posterized skies and 6-bit
-# channel quantization keep the PNG small without visible loss.
+# render.py — drawing helpers for the Friday 4 December 2026
+# broadsheet. Build-time only (Pillow); the grader runs main.py.
+# Deterministic output: posterized skies plus 6-bit channel
+# quantization keep the PNG compact.
 import os
 from PIL import Image, ImageDraw, ImageFont
 
@@ -81,51 +80,34 @@ def wrap(draw, text, fname, size, width):
     return lines
 
 
-def text(draw, xy, s, fname, size, fill=INK, anchor="la"):
+def text(draw, xy, s, fname, size, fill=INK, anchor=None):
     draw.text(xy, s, font=font(fname, size), fill=fill, anchor=anchor)
 
 
 def text_lines(draw, x, y, lines, fname, size, fill=INK, leading=None,
-               max_lines=None):
+               max_lines=99):
     if leading is None:
-        leading = size + 3
-    if max_lines is not None:
-        lines = lines[:max_lines]
-    for ln in lines:
-        text(draw, (x, y), ln, fname, size, fill=fill)
+        leading = size + 4
+    for ln in lines[:max_lines]:
+        draw.text((x, y), ln, font=font(fname, size), fill=fill)
         y += leading
     return y
 
 
-def chip(draw, x, y, label, fill, fg=(255, 255, 255), size=9, pad_x=5, h=14):
+def chip(draw, x, y, label, color, size=10, h=16, pad_x=5):
     f = font("sans", size)
-    w = draw.textlength(label, font=f) + pad_x * 2
-    draw.rounded_rectangle([x, y, x + w, y + h], radius=3, fill=fill)
-    draw.text((x + pad_x, y + 2), label, font=f, fill=fg)
+    w = draw.textlength(label, font=f) + 2 * pad_x
+    draw.rounded_rectangle([x, y, x + w, y + h], radius=h // 2, fill=color)
+    draw.text((x + w / 2, y + h / 2), label, font=f,
+              fill=(255, 255, 255), anchor="mm")
     return w
 
 
-def banner(draw, x1, y1, label, fill=RED):
-    f = font("sans", 11)
-    w = draw.textlength(label, font=f) + 12
-    draw.rectangle([x1 - w, y1 - 17, x1, y1], fill=fill)
-    draw.text((x1 - w + 6, y1 - 14), label, font=f, fill=(255, 255, 255))
-
-
-def num_badge(draw, x, y, n, fill=RED, r=11):
-    draw.ellipse([x, y, x + 2 * r, y + 2 * r], fill=fill)
-    text(draw, (x + r, y + r), str(n), "sans", 12, fill=(255, 255, 255),
-         anchor="mm")
-
-
-def sky(draw, box, top, bottom, steps=18):
-    x0, y0, x1, y1 = box
-    h = max(1, y1 - y0)
-    for i in range(steps):
-        t = (i + 0.5) / steps
-        c = tuple(int(top[j] + (bottom[j] - top[j]) * t) for j in range(3))
-        draw.rectangle([x0, y0 + int(h * i / steps),
-                        x1, y0 + int(h * (i + 1) / steps)], fill=c)
+def num_badge(draw, x, y, n, r=11):
+    draw.ellipse([x, y, x + 2 * r, y + 2 * r], fill=RED,
+                 outline=(255, 255, 255), width=2)
+    draw.text((x + r, y + r), str(n), font=font("sans", r + 2),
+              fill=(255, 255, 255), anchor="mm")
 
 
 def rng(seed):
@@ -147,40 +129,14 @@ def skyline(draw, box, color, seed=1, lit=None, base_frac=0.35):
         draw.rectangle([x, y1 - bh, min(x + bw, x1), y1], fill=color)
         if lit:
             for wy in range(y1 - bh + 5, y1 - 4, 9):
-                for wx in range(int(x) + 3, min(int(x) + bw - 3, x1 - 3), 8):
+                for wx in range(x + 3, min(x + bw - 3, x1 - 3), 8):
                     if nxt() < 0.45:
                         draw.rectangle([wx, wy, wx + 3, wy + 4], fill=lit)
         x += bw + 2
 
 
-def waves(draw, box, color, step=10, span=22):
-    x0, y0, x1, y1 = (int(v) for v in box)
-    for yy in range(y0 + 5, y1, step):
-        for xx in range(x0 + 3, x1 - 10, span):
-            draw.arc([xx, yy, xx + 14, yy + 6], 180, 360, fill=color, width=2)
-
-
-def rain(draw, box, color, seed=3, n=40, slant=3):
-    x0, y0, x1, y1 = box
-    nxt = rng(seed)
-    for _ in range(n):
-        x = x0 + nxt() * (x1 - x0)
-        y = y0 + nxt() * (y1 - y0)
-        draw.line([x, y, x - slant, y + 9], fill=color, width=1)
-
-
-def smoke(draw, cx, cy, r, color):
-    for dx, dy, rr in ((0, 0, r), (-r // 2, -r // 3, r * 2 // 3),
-                       (r // 2, -r // 4, r * 3 // 5), (0, -r // 2, r // 2)):
-        draw.ellipse([cx + dx - rr, cy + dy - rr, cx + dx + rr,
-                      cy + dy + rr], fill=color)
-
-
-def quantize6(im):
-    lut = [v & 0xFC for v in range(256)]
-    r, g, b = im.split()
-    return Image.merge("RGB", (r.point(lut), g.point(lut), b.point(lut)))
-
-
 def save_png(im, path):
-    quantize6(im).save(path, format="PNG", optimize=True)
+    # 6-bit channel quantization: collapses antialiasing noise.
+    table = [v & 0xFC for v in range(256)]
+    im = im.point(table * 3)
+    im.save(path, format="PNG", optimize=True)
