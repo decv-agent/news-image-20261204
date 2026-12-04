@@ -152,8 +152,8 @@ BRIEFS = [
          "evening - wires"),
     (24, "Markets Fri: Nikkei -2.70% to 59,944.73; Sensex +0.52% "
          "after RBI hike; Brent near $92 - Reuters"),
-    (25, "Seoul: Samsung -6.07%, SK hynix -6.28% lead chip rout; "
-         "foreigners sell 957.9bn won - KRX"),
+    (25, "Seoul: Samsung -6.07%, SK hynix -6.28%; foreigners "
+         "sell 957.9bn won - KRX"),
     (26, "Mumbai: RBI raises FY27 growth view as Oct inflation "
          "hits 6.1%; SDF 5.75%, MSF 6.25% - RBI"),
     (27, "Canberra: Woolworths shares fall; penalties for fake "
