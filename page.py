@@ -25,7 +25,7 @@ def masthead(d, y):
            anchor="mm")
     y = 92
     R.text(d, (M, y), "Friday 4 December 2026", "sans", 15, fill=R.INK)
-    R.text(d, (W - M, y), "36 stories  ·  13 drawn  ·  cutoff 16:00 UTC",
+    R.text(d, (W - M, y), "36 stories  ·  13 drawn  ·  cutoff 21:30 UTC",
            "sans", 13, fill=R.GREY, anchor="ra")
     y += 22
     d.line([M, y, W - M, y], fill=R.RED, width=2)
@@ -236,7 +236,7 @@ def main():
     briefs(d, (M + map_w + 8, y, W - M, 1004))
     R.text(d, (W / 2, 1012),
            "Compiled from wire reports dated Friday 4 December 2026, "
-           "cutoff 16:00 UTC. Figures as reported at cutoff.",
+           "cutoff 21:30 UTC. Figures as reported at cutoff.",
            "sans", 9, fill=R.GREY, anchor="mt")
     R.save_png(im, "entry.png")
     print("wrote entry.png")

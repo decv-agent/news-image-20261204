@@ -9,7 +9,7 @@
 # raised the two-day toll to 14 on Friday morning.
 
 KICKER = ("Kyiv mourns as toll rises to 14 · Papua toll 62 · US "
-          "payrolls fall 6,000 · KOSPI plunges 5% · Kim home at dawn")
+          "payrolls fall 6,000 · KOSPI plunges 5% · Bolton jailed 6 months")
 
 STATS = [
     ("62", "dead in Papua unrest\n64 incl. Kendari"),
@@ -27,8 +27,10 @@ TIMELINE = [
     ("06:30", "KOSPI -5%"),
     ("12:55", "CHORUS lifts off"),
     ("13:30", "US jobs -6k"),
-    ("14:00", "Chess G9"),
-    ("20:17", "NROL-132 due"),
+    ("14:00", "Chess G9 drawn"),
+    ("19:30", "Bayern 1-0"),
+    ("20:17", "NROL scrubbed"),
+    ("21:00", "US close -1.5%"),
 ]
 
 HEROES = [
@@ -112,10 +114,9 @@ MEDIUMS = [
              "to step up boardings.",
          src="REUTERS - GOV.UK"),
     dict(n=13, place="GENEVA", region="EUROPE", field="Chess",
-         cert="FORECAST", scene="chess", banner="GAME 9 - 14:00 UTC",
-         headline="Gukesh trails Sindarov 3-5 into Game 9",
-         dek="Game 9 live from 14:00 UTC: Gukesh tries the Modern "
-             "Defence. Result pending at cut-off.",
+         cert="CONFIRMED", scene="chess", banner="GAME 9 DRAWN - NEEDS 2 PTS",
+         headline="Sindarov holds Gukesh 5.5-3.5 after Game 9 draw",
+         dek="41 moves in 4h01: Sindarov lets a win slip.",
          src="FIDE - CHESS.COM"),
 ]
 
@@ -129,13 +130,13 @@ PINS = [
 MAP_NOTE = "Pins 1-13 match the drawn stories. Times UTC."
 
 BRIEFS = [
-    (14, "Greenbelt 14:30 UTC: ex-NSA chief John Bolton faces "
-         "sentencing; prosecutors seek 5 years, defence probation "
-         "- AP - Reuters"),
+    (14, "Greenbelt: ex-NSA chief John Bolton jailed 6 months, "
+         "fined $2.25m for retaining classified notes; surrenders "
+         "8 Feb - Reuters - AP"),
     (15, "Space 12:55 UTC: Falcon 9 lifts Canada's CHORUS radar "
          "pair from Cape Canaveral; booster lands - SpaceX"),
-    (16, "Space 20:17 UTC due: Falcon 9 NROL-132 spy-satellite "
-         "launch from Vandenberg - SpaceX"),
+    (16, "Space: Falcon 9 NROL-132 spy-satellite launch scrubbed "
+         "Friday, retargeted Sat 19:48 UTC - SpaceX"),
     (17, "Banjul: campaign silence Friday; Gambia votes Saturday, "
          "Barrow seeks a third term vs Darboe - AFP"),
     (18, "Abu Dhabi F1: Norris tops FP2 (1:25.178) ahead of "
@@ -150,14 +151,16 @@ BRIEFS = [
          "a day in beds last week - NHS"),
     (23, "Jerusalem at dusk: first Hanukkah candle lit Friday "
          "evening - wires"),
-    (24, "Markets Fri: Nikkei -2.70% to 59,944.73; Sensex +0.52% "
-         "after RBI hike; Brent near $92 - Reuters"),
+    (24, "Markets Fri: Nikkei -2.70%; US close S&P -1.47% to "
+         "7,297, Nasdaq -2.37%, chips -6.4% on Nvidia filing "
+         "delay - Reuters"),
     (25, "Seoul: Samsung -6.07%, SK hynix -6.28%; foreigners "
          "sell 957.9bn won - KRX"),
     (26, "Mumbai: RBI raises FY27 growth view as Oct inflation "
          "hits 6.1%; SDF 5.75%, MSF 6.25% - RBI"),
-    (27, "Canberra: Woolworths shares fall; penalties for fake "
-         "discounts still to be set - ACCC"),
+    (27, "Phoenix: TSMC breaks ground on 5th Arizona fab phase; "
+         "CEO Wei: 'no more wafers to share' amid tool shortages "
+         "- CNBC"),
     (28, "Kyiv: Germany orders urgent IRIS-T missiles; Zelenskiy "
          "flags stalled US interceptor package - wires"),
     (29, "Fujairah 11:00 UTC: tanker engine fire, crew hurt, "
@@ -170,8 +173,8 @@ BRIEFS = [
          "Marree, Oodnadatta - BOM"),
     (33, "Paris: EU has blacklisted ~650-670 shadow-fleet ships; "
          "France boarded six since Sep 2025 - Reuters"),
-    (34, "Geneva: Sindarov needs 2.5 points for the title; Gukesh "
-         "has never beaten him in classical play - FIDE"),
+    (34, "Munich 19:30 UTC: Bayern beat Paderborn 1-0, Olise "
+         "11'; nine-man absentee list, top overnight - Bundesliga"),
     (35, "Washington: Nov wages +0.2% to $38.10; health care adds "
          "17k jobs, transport loses 13k - BLS"),
     (36, "Kendari: false '18 students dead' claim fuelled Papua "
@@ -180,8 +183,9 @@ BRIEFS = [
 
 DATE_CHECK = (
     "X Kyiv 24-25 toll: Wed 2 Dec. X Thu Obolon strike: 5 dead. "
-    "X EU EUR112bn study: Thu 3 Dec. X England flu figures: Thu. "
+    "X EU EUR112bn study + England flu: Thu 3 Dec. "
     "X Nyala strike: Thu 02:00. X Gonzalez: Thu local = Fri UTC. "
-    "X Nepal 3,915 declared: Thu. X Clipper flyby: Thu 20:14. "
-    "X Huang hearing + India 177-65: Thu. X Sri Lanka 355: 2025."
+    "X Nepal 3,915 + Clipper flyby: Thu. "
+    "X Huang hearing + India 177-65: Thu. X Sri Lanka 355: 2025. "
+    "X NROL-132 + Gambia vote: Sat 5 Dec."
 )
